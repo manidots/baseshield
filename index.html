@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BaseShield — Live Base L2 Wallet & Token Approval Security Scanner</title>
+  <meta name="description" content="Free, open-source, 100% client-side Base Mainnet wallet & ERC-20 unlimited token approval security scanner with 1-click revoke." />
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f172a;
+      --card-border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #0052ff;
+      --blue-glow: rgba(0, 82, 255, 0.25);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top center, #0d1b3e 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #0052ff, #38bdf8);
+      display: grid; place-items: center; font-weight: 800; font-size: 20px;
+      box-shadow: 0 0 24px var(--blue-glow);
+    }
+    h1 { font-size: 1.55rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(16, 185, 129, 0.12); color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 22px; margin-bottom: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1; min-width: 260px; background: #020617; color: var(--text);
+      border: 1px solid #334155; border-radius: 10px; padding: 13px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92rem;
+    }
+    input[type="text"]:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-glow); }
+    button {
+      background: var(--blue); color: #fff; border: none; border-radius: 10px;
+      padding: 12px 18px; font-weight: 600; font-size: 0.92rem; cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    button:hover { filter: brightness(1.12); }
+    button:active { transform: scale(0.98); }
+    button.secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    button.danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); padding: 7px 12px; font-size: 0.8rem; }
+    button.tip-eth { background: linear-gradient(135deg, #0052ff, #2563eb); }
+    button.tip-usdc { background: linear-gradient(135deg, #059669, #10b981); }
+    .quick-samples { margin-top: 10px; font-size: 0.82rem; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .sample-link { color: #60a5fa; cursor: pointer; text-decoration: underline; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat { background: #0b1222; border: 1px solid var(--card-border); border-radius: 12px; padding: 16px; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; word-break: break-all; }
+    .risk-low { color: var(--green); }
+    .risk-med { color: var(--amber); }
+    .risk-high { color: var(--red); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid #1e293b; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .pill-safe { background: rgba(16,185,129,0.14); color: var(--green); }
+    .pill-warn { background: rgba(245,158,11,0.16); color: var(--amber); }
+    .pill-danger { background: rgba(239,68,68,0.18); color: #f87171; }
+    .support-box {
+      background: linear-gradient(135deg, rgba(0, 82, 255, 0.14), rgba(16, 185, 129, 0.10));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    }
+    .support-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .status-msg { margin-top: 12px; font-size: 0.88rem; color: #93c5fd; }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 32px; }
+    footer a { color: #60a5fa; text-decoration: none; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">🛡️</div>
+        <div>
+          <h1>BaseShield</h1>
+          <div class="subtitle">Live Base Mainnet Wallet &amp; Unlimited Token Approval Security Scanner</div>
+        </div>
+      </div>
+      <div class="badge" id="rpcBadge">● Base Mainnet RPC Live</div>
+    </header>
+
+    <div class="card">
+      <div class="search-row">
+        <input type="text" id="addressInput" placeholder="Paste any Base 0x... wallet address to audit" spellcheck="false" />
+        <button id="scanBtn">Scan Approvals</button>
+        <button class="secondary" id="connectBtn">Connect Wallet</button>
+      </div>
+      <div class="quick-samples">
+        <span>Try live address:</span>
+        <span class="sample-link" data-addr="0x409E2398cfB3E7fdb2Ec95ca5b067f71da0A4481">BaseShield Treasury</span>
+        <span class="sample-link" data-addr="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">vitalik.eth</span>
+        <span class="sample-link" data-addr="0x4200000000000000000000000000000000000006">Base WETH Contract</span>
+      </div>
+      <div class="status-msg" id="scanStatus">100% client-side. Read-only RPC scan — no wallet signature required to inspect any address.</div>
+    </div>
+
+    <div id="resultsSection" class="hidden">
+      <div class="grid">
+        <div class="stat">
+          <div class="stat-label">Security Risk Score</div>
+          <div class="stat-val" id="riskScore">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">ETH Balance (Base)</div>
+          <div class="stat-val" id="ethBal">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">USDC Balance (Base)</div>
+          <div class="stat-val" id="usdcBal">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Account Type / Nonce</div>
+          <div class="stat-val" id="acctType">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2 style="font-size:1.1rem;">Live ERC-20 Token Approval Audit (30 High-Risk Pairs Checked)</h2>
+            <div class="subtitle">Checking USDC, WETH, cbBTC, AERO, DEGEN, DAI across Permit2, Uniswap, Aerodrome, 0x &amp; 1inch</div>
+          </div>
+          <button class="secondary" id="exportBtn">Download JSON Report</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Spender Protocol</th>
+                <th>Approved Allowance</th>
+                <th>Risk</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="approvalsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card support-box">
+      <div>
+        <h3 style="font-size:1.05rem; margin-bottom:4px;">Keep BaseShield Free, Open-Source &amp; Ad-Free</h3>
+        <div class="subtitle">Zero trackers. Direct RPC queries. Support independent Base security tooling on-chain:</div>
+        <div style="font-family:monospace; font-size:0.78rem; color:#93c5fd; margin-top:6px;">Base Address: 0x409E2398cfB3E7fdb2Ec95ca5b067f71da0A4481</div>
+      </div>
+      <div class="support-actions">
+        <button class="tip-usdc" id="tipUsdcBtn">⚡ Support 1 USDC</button>
+        <button class="tip-eth" id="tipEthBtn">⛽ Tip 0.001 ETH</button>
+        <button class="secondary" id="copyAddrBtn">Copy Address</button>
+      </div>
+    </div>
+
+    <footer>
+      Open-source on <a href="https://github.com/manidots/baseshield" target="_blank" rel="noopener">GitHub</a> ·
+      Companion tool: <a href="https://manidots.github.io/base-fee-optimizer/" target="_blank" rel="noopener">BaseFee Optimizer</a> ·
+      Verify on <a href="https://basescan.org/address/0x409E2398cfB3E7fdb2Ec95ca5b067f71da0A4481" target="_blank" rel="noopener">Basescan</a>
+    </footer>
+  </div>
+
+  <script>
+    const RPC_URL = "https://mainnet.base.org";
+    const BASE_CHAIN_ID = "0x2105";
+    const TREASURY = "0x409E2398cfB3E7fdb2Ec95ca5b067f71da0A4481";
+
+    const TOKENS = [
+      { symbol: "USDC",  address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", decimals: 6 },
+      { symbol: "WETH",  address: "0x4200000000000000000000000000000000000006", decimals: 18 },
+      { symbol: "cbBTC", address: "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf", decimals: 8 },
+      { symbol: "AERO",  address: "0x940181a94A35A4569E4529A3CDfB74e38FD98631", decimals: 18 },
+      { symbol: "DEGEN", address: "0x4ed4E862860beD51a9570b96d89aF5E1B0Efefed", decimals: 18 },
+      { symbol: "DAI",   address: "0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb", decimals: 18 }
+    ];
+
+    const SPENDERS = [
+      { name: "Uniswap Permit2",         address: "0x000000000022D473030F116dDEE9F6B43aC78BA3" },
+      { name: "Uniswap Universal Router", address: "0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD" },
+      { name: "Aerodrome Router",        address: "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43" },
+      { name: "0x Exchange Proxy",       address: "0xDef1C0ded9bec7F1a1670819833240f027b25EfF" },
+      { name: "1inch Aggregation v6",    address: "0x111111125421cA6dc452d289314280a0f8842A65" }
+    ];
+
+    const UNLIMITED_THRESHOLD = (1n << 200n);
+    let lastReport = null;
+
+    function pad32(hexNo0x) {
+      return hexNo0x.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+    }
+
+    async function rpcBatch(calls) {
+      const payload = calls.map((c, idx) => ({ jsonrpc: "2.0", id: idx + 1, method: c.method, params: c.params }));
+      const res = await fetch(RPC_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      const map = new Map();
+      for (const item of json) map.set(item.id, item.result);
+      return calls.map((_, idx) => map.get(idx + 1));
+    }
+
+    function formatUnits(bigVal, decimals, maxFrac = 4) {
+      const base = 10n ** BigInt(decimals);
+      const whole = bigVal / base;
+      const frac = (bigVal % base).toString().padStart(decimals, "0").slice(0, maxFrac);
+      return `${whole.toLocaleString()}.${frac}`;
+    }
+
+    async function scanAddress(addr) {
+      const statusEl = document.getElementById("scanStatus");
+      if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) {
+        statusEl.textContent = "Please enter a valid 42-character Base 0x... address.";
+        return;
+      }
+      statusEl.textContent = "Querying Base Mainnet RPC (ETH, USDC, code, nonce, and 30 token approvals)...";
+
+      try {
+        const calls = [
+          { method: "eth_getBalance", params: [addr, "latest"] },
+          { method: "eth_getTransactionCount", params: [addr, "latest"] },
+          { method: "eth_getCode", params: [addr, "latest"] },
+          { method: "eth_call", params: [{ to: TOKENS[0].address, data: "0x70a08231" + pad32(addr) }, "latest"] }
+        ];
+
+        const pairs = [];
+        for (const t of TOKENS) {
+          for (const s of SPENDERS) {
+            pairs.push({ token: t, spender: s });
+            calls.push({
+              method: "eth_call",
+              params: [{ to: t.address, data: "0xdd62ed3e" + pad32(addr) + pad32(s.address) }, "latest"]
+            });
+          }
+        }
+
+        const results = await rpcBatch(calls);
+        const ethVal = BigInt(results[0] || "0x0");
+        const nonce = parseInt(results[1] || "0x0", 16);
+        const code = results[2] || "0x";
+        const isContract = code && code !== "0x";
+        const usdcVal = BigInt(results[3] && results[3] !== "0x" ? results[3] : "0x0");
+
+        const activeApprovals = [];
+        let unlimitedCount = 0;
+
+        for (let i = 0; i < pairs.length; i++) {
+          const raw = results[4 + i];
+          const val = BigInt(raw && raw !== "0x" ? raw : "0x0");
+          if (val > 0n) {
+            const isUnlimited = val >= UNLIMITED_THRESHOLD;
+            if (isUnlimited) unlimitedCount++;
+            activeApprovals.push({
+              token: pairs[i].token,
+              spender: pairs[i].spender,
+              raw: val.toString(),
+              formatted: isUnlimited ? "UNLIMITED (MAX)" : `${formatUnits(val, pairs[i].token.decimals)} ${pairs[i].token.symbol}`,
+              isUnlimited
+            });
+          }
+        }
+
+        document.getElementById("ethBal").textContent = `${formatUnits(ethVal, 18, 5)} ETH`;
+        document.getElementById("usdcBal").textContent = `$${formatUnits(usdcVal, 6, 2)}`;
+        document.getElementById("acctType").textContent = `${isContract ? "Contract" : "EOA Wallet"} · ${nonce} tx`;
+
+        const riskEl = document.getElementById("riskScore");
+        if (unlimitedCount >= 2) {
+          riskEl.textContent = `HIGH (${unlimitedCount} Unlimited)`;
+          riskEl.className = "stat-val risk-high";
+        } else if (unlimitedCount === 1 || activeApprovals.length > 0) {
+          riskEl.textContent = unlimitedCount === 1 ? "MEDIUM (1 Unlimited)" : `LOW (${activeApprovals.length} Capped)`;
+          riskEl.className = "stat-val risk-med";
+        } else {
+          riskEl.textContent = "CLEAN (0 Risks)";
+          riskEl.className = "stat-val risk-low";
+        }
+
+        const tbody = document.getElementById("approvalsBody");
+        tbody.innerHTML = "";
+        if (activeApprovals.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="color:var(--green); padding:18px 10px;">✅ Zero active approvals found across all 30 checked Base token/protocol pairs. Your wallet has no open spender exposure here.</td></tr>`;
+        } else {
+          for (const a of activeApprovals) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td><strong>${a.token.symbol}</strong></td>
+              <td>${a.spender.name}<div style="font-size:0.75rem;color:var(--muted);font-family:monospace;">${a.spender.address.slice(0,10)}...${a.spender.address.slice(-6)}</div></td>
+              <td style="font-family:monospace;">${a.formatted}</td>
+              <td><span class="pill ${a.isUnlimited ? "pill-danger" : "pill-warn"}">${a.isUnlimited ? "UNLIMITED" : "ACTIVE"}</span></td>
+              <td><button class="danger" data-token="${a.token.address}" data-spender="${a.spender.address}">Revoke (0)</button></td>
+            `;
+            tbody.appendChild(tr);
+          }
+          tbody.querySelectorAll("button.danger").forEach(btn => {
+            btn.addEventListener("click", () => revokeApproval(btn.dataset.token, btn.dataset.spender));
+          });
+        }
+
+        lastReport = {
+          scannedAt: new Date().toISOString(),
+          network: "Base Mainnet (Chain ID 8453)",
+          address: addr,
+          accountType: isContract ? "Smart Contract" : "EOA",
+          txCount: nonce,
+          ethBalance: formatUnits(ethVal, 18, 6),
+          usdcBalance: formatUnits(usdcVal, 6, 2),
+          checkedPairs: pairs.length,
+          activeApprovals: activeApprovals.map(a => ({
+            token: a.token.symbol,
+            spender: a.spender.name,
+            spenderAddress: a.spender.address,
+            allowance: a.formatted,
+            unlimited: a.isUnlimited
+          }))
+        };
+
+        document.getElementById("resultsSection").classList.remove("hidden");
+        statusEl.textContent = `Scan complete for ${addr.slice(0,8)}...${addr.slice(-6)} — checked ${pairs.length} Base Mainnet approval slots live.`;
+      } catch (err) {
+        statusEl.textContent = `RPC Error: ${err.message}. Try again in a moment.`;
+      }
+    }
+
+    async function ensureBaseNetwork() {
+      if (!window.ethereum) {
+        alert("No Web3 browser wallet detected (MetaMask / Coinbase Wallet / Rabby). You can still copy the Base address to send support manually.");
+        return null;
+      }
+      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+      try {
+        await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: BASE_CHAIN_ID }] });
+      } catch (e) {
+        if (e.code === 4902) {
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [{ chainId: BASE_CHAIN_ID, chainName: "Base", rpcUrls: [RPC_URL], nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 }, blockExplorerUrls: ["https://basescan.org"] }]
+          });
+        }
+      }
+      return accounts[0];
+    }
+
+    async function revokeApproval(tokenAddr, spenderAddr) {
+      const statusEl = document.getElementById("scanStatus");
+      try {
+        const from = await ensureBaseNetwork();
+        if (!from) return;
+        // approve(address,uint256) selector = 0x095ea7b3
+        const data = "0x095ea7b3" + pad32(spenderAddr) + pad32("0");
+        const txHash = await window.ethereum.request({
+          method: "eth_sendTransaction",
+          params: [{ from, to: tokenAddr, data }]
+        });
+        statusEl.innerHTML = `Revoke tx submitted! <a href="https://basescan.org/tx/${txHash}" target="_blank" style="color:#34d399;">View on Basescan ↗</a>`;
+      } catch (e) {
+        statusEl.textContent = `Revoke cancelled: ${e.message}`;
+      }
+    }
+
+    async function sendSupport(type) {
+      const statusEl = document.getElementById("scanStatus");
+      try {
+        const from = await ensureBaseNetwork();
+        if (!from) return;
+        let txHash;
+        if (type === "eth") {
+          txHash = await window.ethereum.request({
+            method: "eth_sendTransaction",
+            params: [{ from, to: TREASURY, value: "0x38D7EA4C68000" }] // 0.001 ETH
+          });
+        } else {
+          // ERC20 transfer(address,uint256) selector = 0xa9059cbb, 1 USDC = 1000000 = 0xf4240
+          const data = "0xa9059cbb" + pad32(TREASURY) + pad32("f4240");
+          txHash = await window.ethereum.request({
+            method: "eth_sendTransaction",
+            params: [{ from, to: TOKENS[0].address, data }]
+          });
+        }
+        statusEl.innerHTML = `Thank you for supporting BaseShield! <a href="https://basescan.org/tx/${txHash}" target="_blank" style="color:#34d399;">View tx on Basescan ↗</a>`;
+      } catch (e) {
+        statusEl.textContent = `Transaction not sent: ${e.message}`;
+      }
+    }
+
+    document.getElementById("scanBtn").addEventListener("click", () => scanAddress(document.getElementById("addressInput").value.trim()));
+    document.getElementById("addressInput").addEventListener("keydown", e => { if (e.key === "Enter") scanAddress(e.target.value.trim()); });
+    document.getElementById("connectBtn").addEventListener("click", async () => {
+      const acc = await ensureBaseNetwork();
+      if (acc) {
+        document.getElementById("addressInput").value = acc;
+        scanAddress(acc);
+      }
+    });
+    document.querySelectorAll(".sample-link").forEach(el => {
+      el.addEventListener("click", () => {
+        document.getElementById("addressInput").value = el.dataset.addr;
+        scanAddress(el.dataset.addr);
+      });
+    });
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      if (!lastReport) return;
+      const blob = new Blob([JSON.stringify(lastReport, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `baseshield-audit-${lastReport.address.slice(0,8)}.json`;
+      a.click();
+    });
+    document.getElementById("tipUsdcBtn").addEventListener("click", () => sendSupport("usdc"));
+    document.getElementById("tipEthBtn").addEventListener("click", () => sendSupport("eth"));
+    document.getElementById("copyAddrBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText(TREASURY);
+      document.getElementById("scanStatus").textContent = "Copied Base support address to clipboard!";
+    });
+
+    // Quick live RPC health check on load
+    fetch(RPC_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }) })
+      .then(r => r.json())
+      .then(d => {
+        if (d && d.result) {
+          document.getElementById("rpcBadge").textContent = `● Base Block #${parseInt(d.result, 16).toLocaleString()}`;
+        }
+      }).catch(() => {});
+  </script>
+</body>
+</html>
